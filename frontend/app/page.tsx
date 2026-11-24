@@ -151,7 +151,7 @@ export default function Home() {
 
 </section>
 
-
+~
 {/* Footer Section */}
 <footer className="border-t border-slate-800 bg-slate-900 px-8 py-12">
 
