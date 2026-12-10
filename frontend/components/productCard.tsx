@@ -1,3 +1,6 @@
+
+import Link from "next/link";
+
 //Instead of writing the same product-card design repeatedly, we'll create one reusable component that can display any product.
 //card k design
 type Product = {//define structure of 1 product
@@ -44,9 +47,13 @@ export default function ProductCard({ product }: ProductCardProps) {
         ⭐ {product.rating} / 5
       </p>
 
-      <button className="mt-4 w-full rounded-lg bg-blue-600 py-2 hover:bg-blue-700">
+      {/* View Details Button */}
+      <Link
+        href={`/products/${product.id}`}
+        className="mt-4 block w-full rounded-lg bg-blue-600 py-2 text-center hover:bg-blue-700"
+      >
         View Details
-      </button>
+      </Link>
 
     </div>
   );
