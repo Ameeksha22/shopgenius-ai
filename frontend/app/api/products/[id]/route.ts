@@ -1,11 +1,10 @@
 
-//use of id there so why we add this code inside [id]
-//fetch specific prod bby its id
+// Fetch specific product by its ID
 import prisma from "@/lib/prisma";
 
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ id: string }> }//params contains URL parameters.  Promise means the parameters are asynchronous.
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
@@ -34,27 +33,24 @@ export async function GET(
   }
 }
 
-//update specific product
+// Update specific product
 export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // 1. Get product ID from URL
-    const { id } = await params;//extracts id from params
-    const productId = Number(id);//convert id into number  "5"-> 5
+    const { id } = await params;
+    const productId = Number(id);
 
-    if (!Number.isInteger(productId) || productId <= 0) {//if id is not number then retuurn error msg
+    if (!Number.isInteger(productId) || productId <= 0) {
       return Response.json(
         { message: "Invalid product ID" },
         { status: 400 }
       );
     }
 
-    // 2. Receive updated product data
-    const body = await request.json();//correct id format data recieve
+    const body = await request.json();
 
-    // 3. Check whether all required fields are present
     const requiredFields = [
       "name",
       "price",
@@ -83,7 +79,6 @@ export async function PUT(
       );
     }
 
-    // 4. Validate data types and values
     if (
       typeof body.name !== "string" ||
       typeof body.category !== "string" ||
@@ -107,9 +102,8 @@ export async function PUT(
       );
     }
 
-    // 5. Check whether the product exists
     const existingProduct = await prisma.product.findUnique({
-      where: { id: productId },//check product exist or not with this id and here productid is id sent from pstman
+      where: { id: productId },
     });
 
     if (!existingProduct) {
@@ -119,7 +113,6 @@ export async function PUT(
       );
     }
 
-    // 6. Update the product in database
     const updatedProduct = await prisma.product.update({
       where: {
         id: productId,
@@ -134,9 +127,7 @@ export async function PUT(
       },
     });
 
-    // 7. Return updated product
     return Response.json(updatedProduct, { status: 200 });
-
   } catch (error) {
     console.error("Error updating product:", error);
 
@@ -147,20 +138,15 @@ export async function PUT(
   }
 }
 
-
-//dlt product by its id 
-
-
+// Delete product by its ID
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // 1. Get product ID from URL
     const { id } = await params;
     const productId = Number(id);
 
-    // 2. Validate product ID
     if (!Number.isInteger(productId) || productId <= 0) {
       return Response.json(
         { message: "Invalid product ID" },
@@ -168,7 +154,6 @@ export async function DELETE(
       );
     }
 
-    // 3. Check whether the product exists
     const existingProduct = await prisma.product.findUnique({
       where: { id: productId },
     });
@@ -180,12 +165,10 @@ export async function DELETE(
       );
     }
 
-    // 4. Delete product from database
     const deletedProduct = await prisma.product.delete({
       where: { id: productId },
     });
 
-    // 5. Return success response
     return Response.json(
       {
         message: "Product deleted successfully",
@@ -193,7 +176,6 @@ export async function DELETE(
       },
       { status: 200 }
     );
-
   } catch (error) {
     console.error("Error deleting product:", error);
 
