@@ -22,6 +22,26 @@ model Product {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+// Define user roles
+enum Role {
+  USER
+  ADMIN
+}
+
+
+//Abhi humne sirf schema.prisma mein User table ka structure define kiya hai. Actual table PostgreSQL mein create karne ke liye migration karni hogi.
+
+// Store registered users information
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String   //store hash passowrd
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 //@id = Primary key.
 //@default(autoincrement()) = ID automatically increase hogi.
 //String = Text data.

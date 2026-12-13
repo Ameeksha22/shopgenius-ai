@@ -1,6 +1,6 @@
-
 // No need of ID when fetching all products
 import prisma from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth"; // NEW
 
 // Fetch all products
 export async function GET() {
@@ -25,6 +25,26 @@ export async function GET() {
 // Add product using Postman
 export async function POST(request: Request) {
   try {
+
+    // NEW: Get currently logged-in user
+    const user = await getCurrentUser();
+
+    // NEW: Check whether user is logged in
+    if (!user) {
+      return Response.json(
+        { message: "Not authenticated" },
+        { status: 401 }
+      );
+    }
+
+    // NEW: Allow only ADMIN to add products
+    if (user.role !== "ADMIN") {
+      return Response.json(
+        { message: "Access denied. Admin only." },
+        { status: 403 }
+      );
+    }
+
     // 1. Receive product data
     const body = await request.json();
 

@@ -7,7 +7,33 @@ import ProductCard from "@/components/productCard";
 // NEW CODE: Navigation between pages
 import Link from "next/link";
 
+// NEW AUTH CODE: Navigation after logout
+import { useRouter } from "next/navigation";
+
+// NEW AUTH CODE: Define user structure
+type User = {
+  id: number;
+  name: string;
+  email: string;
+  role: "USER" | "ADMIN";
+};
+
 export default function Home() {
+
+  // NEW AUTH CODE: Initialize router
+  const router = useRouter();
+
+  // NEW AUTH CODE: Store logged-in user
+  const [user, setUser] = useState<User | null>(null);
+
+  // NEW AUTH CODE: Authentication loading state
+  const [authLoading, setAuthLoading] = useState(true);
+
+  // NEW AUTH CODE: Logout loading state
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  // NEW AUTH CODE: Authentication error
+  const [authError, setAuthError] = useState("");
 
   // Store featured products
   const [products, setProducts] = useState<any[]>([]);
@@ -15,6 +41,66 @@ export default function Home() {
   // Manage loading and error states
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // NEW AUTH CODE: Fetch currently logged-in user
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const response = await fetch("/api/auth/me", {
+          cache: "no-store",
+        });
+
+        if (response.status === 401) {
+          setUser(null);
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to check login status");
+        }
+
+        const data = await response.json();
+        setUser(data.user);
+
+      } catch (error) {
+        console.error("Error fetching user:", error);
+        setAuthError("Unable to check login status.");
+      } finally {
+        setAuthLoading(false);
+      }
+    }
+
+    fetchUser();
+  }, []);
+
+  // NEW AUTH CODE: Handle user logout
+  async function handleLogout() {
+    setLoggingOut(true);
+    setAuthError("");
+
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      // Remove user from frontend state
+      setUser(null);
+
+      // Redirect to homepage
+      router.push("/");
+      router.refresh();
+
+    } catch (error) {
+      console.error("Logout error:", error);
+      setAuthError("Logout failed. Please try again.");
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   // Fetch featured products from database
   useEffect(() => {
@@ -79,9 +165,40 @@ export default function Home() {
         {/* Cart Signin*/}
         <div className="flex items-center gap-3">
 
-          <button className="rounded-lg border border-blue-500 px-4 py-2 text-blue-400">
-            Sign In
-          </button>
+          {/* NEW AUTH CODE: Display login or logout based on user */}
+          {authLoading ? (
+            <span className="text-sm text-slate-400">
+              Loading...
+            </span>
+          ) : user ? (
+            <>
+
+              {/* Display logged-in user name */}
+              <span className="font-medium text-blue-400">
+                Hi, {user.name}
+              </span>
+
+              {/* Logout Button */}
+              <button
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="rounded-lg border border-red-500 px-4 py-2 text-red-400 hover:bg-red-500 hover:text-white transition disabled:opacity-50"
+              >
+                {loggingOut ? "Logging out..." : "Logout"}
+              </button>
+
+            </>
+          ) : (
+
+            /* Sign In Button */
+            <Link
+              href="/login"
+              className="rounded-lg border border-blue-500 px-4 py-2 text-blue-400 hover:bg-blue-500 hover:text-white transition"
+            >
+              Sign In
+            </Link>
+
+          )}
 
           <button className="rounded-lg bg-blue-600 px-5 py-2 hover:bg-blue-700">
             Cart (0)
@@ -90,6 +207,13 @@ export default function Home() {
         </div>
 
       </nav>
+
+      {/* NEW AUTH CODE: Display authentication error */}
+      {authError && (
+        <p className="px-8 py-3 text-center text-red-400">
+          {authError}
+        </p>
+      )}
 
       {/* Hero Section */}
       <section className="px-8 py-24 text-center">
