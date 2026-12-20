@@ -54,7 +54,7 @@ export default function ChatPage() {//chatbot page k component
       <div className="max-w-2xl mx-auto bg-slate-900 rounded-xl p-6">
 
         {/* Chat Message Area */}
-        <div className="h-80 border border-slate-700 rounded-lg p-4 mb-4">
+<div className="h-80 overflow-y-auto border border-slate-700 rounded-lg p-4 mb-4">
           <p>Hi! How can I help you shop today?</p>
           {reply && <p className="mt-4">{reply}</p>}
         </div>
