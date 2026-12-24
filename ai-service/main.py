@@ -39,8 +39,16 @@ async def root():
     }
 
  # Define the structure of user's chat request
+# Define the structure of each previous chat message
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+# Define the structure of user's chat request
 class ChatRequest(BaseModel):
     message: str
+    history: list[ChatMessage] = []
+
 
 # Chat API to receive user's message---> ye humne starting code bnaya th jisme hum user k question k reply you asked m ques add krke return kre the as a  output
 #@app.post("/chat")
@@ -57,11 +65,26 @@ class ChatRequest(BaseModel):
 # Chat API to receive user's message
 @app.post("/chat")
 async def chat(request: ChatRequest):
+    # Store previous conversation for Gemini - Day13 Step8
+    conversation = []
+
+    for msg in request.history:
+        conversation.append({
+            "role": "user" if msg.role == "user" else "model",
+            "parts": [{"text": msg.content}]
+        })
+
+    # Add current user's question
+    conversation.append({
+        "role": "user",
+        "parts": [{"text": request.message}]
+    })
+
 
     # Send user's message to Gemini AI
     response = await client.aio.models.generate_content(
-        model="gemini-3.8-flash",
-        contents=request.message,  #User ka question Gemini ko bhejna.
+        model="gemini-3.5-flash-lite",
+        contents=conversation,  #User ka question Gemini ko bhejna.
 
         # Instructions for Gemini AI to generate short answers
         config={

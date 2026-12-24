@@ -239,6 +239,14 @@ export default function Home() {
         >
           Start Shopping
         </Link>
+{/* AI Assistant Button - Day13 Step12 */}
+<Link
+  href="/chat"
+  className="inline-block bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg ml-3 transition"
+>
+  🤖 AI Assistant
+</Link>
+
 
       </section>
 
