@@ -2,12 +2,24 @@
 import { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown"; // NEW - Step10
 import Link from "next/link";
+import ProductCard from "@/components/productCard";
 
+// Define product structure - Day14 Step7
+type Product = {
+  id: number;
+  name: string;
+  price: number;
+  category: string;
+  image: string;
+  description: string;
+  rating: number;
+};
 
 // Define the structure of each chat message- day13 step1
 type Message = {
   role: "user" | "assistant";//Batayega message kisne bheja, User ya AI.
   content: string;//- Actual message kya hai.
+  products?: Product[];// Store recommended products - Day14 Step7
 };// user->rgt side assistnt->left side content->box k andr msg
 //step2 store chat msgs using usestate
 
@@ -73,10 +85,19 @@ const [error, setError] = useState("");
       const data = await response.json();
 
       // Store AI's reply - Day13 Step3
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: data.reply }
-      ]);
+      // Store AI's reply and recommended products - Day14 Step7
+setMessages((prev) => [
+  ...prev,
+  {
+    role: "assistant",
+    content: data.reply,
+    products: (data.products ?? []).map((product: Product) => ({
+      ...product,
+      price: Number(product.price),
+      rating: Number(product.rating),
+    })),
+  }
+]);
 
     } catch (error) {
       setError("Unable to get AI response. Please try again.");
@@ -102,10 +123,10 @@ const [error, setError] = useState("");
       </h1>
 
       {/* Chatbot Container */}
-      <div className="max-w-2xl mx-auto bg-slate-900 rounded-xl p-6">
+      <div className="max-w-5xl mx-auto bg-slate-900 rounded-xl p-6">
 
         {/* Chat Message Area */}
-        <div className="h-80 overflow-y-auto border border-slate-700 rounded-lg p-4 mb-4">
+        <div className="h-[500px] overflow-y-auto border border-slate-700 rounded-lg p-4 mb-4">
 
           <p>Hi! How can I help you shop today?</p>
 
@@ -132,6 +153,17 @@ const [error, setError] = useState("");
                   {msg.role === "assistant" ? (
                     <div className="space-y-2 [&_ul]:list-disc [&_ol]:list-decimal [&_li]:ml-5">
                     <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    {/* Display recommended product cards - Day14 Step7 */}
+{msg.products && msg.products.length > 0 && (
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+    {msg.products.map((product) => (
+      <ProductCard
+        key={product.id}
+        product={product}
+      />
+    ))}
+  </div>
+)}
                     </div>
                   ) : (
                 <p>{msg.content}</p>
