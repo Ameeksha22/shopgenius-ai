@@ -9,7 +9,8 @@ export default function LoginPage() {
   // Store user input
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
+// Show/Hide Password - Day15
+const [showPassword, setShowPassword] = useState(false);
   // Manage loading and error messages
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -124,22 +125,34 @@ export default function LoginPage() {
               className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
             />
           </div>
+{/* Password Input */}
+<div>
+  <label className="mb-2 block">
+    Password
+  </label>
 
-          {/* Password Input */}
-          <div>
-            <label className="mb-2 block">
-              Password
-            </label>
+  {/* Show/Hide Password - Day15 */}
+  <div className="relative">
 
-            <input
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
-            />
-          </div>
+    <input
+      type={showPassword ? "text" : "password"}
+      placeholder="Enter your password"
+      value={password}
+      onChange={(e) => setPassword(e.target.value)}
+      required
+      className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 pr-16 outline-none focus:border-blue-500"
+    />
+
+    <button
+      type="button"
+      onClick={() => setShowPassword(!showPassword)}
+      className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-blue-400"
+    >
+      {showPassword ? "Hide" : "Show"}
+    </button>
+
+  </div>
+</div>
 
           {/* Login Button */}
           <button

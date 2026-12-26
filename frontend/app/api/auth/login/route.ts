@@ -1,14 +1,19 @@
+
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
+import { loginLimiter } from "@/lib/apiSecurity";
 
 // Login registered user
 export async function POST(request: Request) {
   try {
 
     // Receive email and password
-    const { email, password } = await request.json();
+    // Handle invalid JSON - Day15 Step6
+    const body = await request.json().catch(() => null);
+
+    const { email, password } = body ?? {};
 
     // Validate required fields
     if (
@@ -23,10 +28,48 @@ export async function POST(request: Request) {
       );
     }
 
+    // Normalize email - Day15 Step6
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Validate email format - Day15 Step6
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (
+      !emailRegex.test(normalizedEmail) ||
+      normalizedEmail.length > 254
+    ) {
+      return NextResponse.json(
+        { error: "Invalid email format" },
+        { status: 400 }
+      );
+    }
+
+    // Validate password length - Day15 Step6
+    if (Buffer.byteLength(password, "utf8") > 72) {
+      return NextResponse.json(
+        { error: "Invalid password length" },
+        { status: 400 }
+      );
+    }
+
+    // Day15 Step7 - Redis login rate limiting
+const { success: allowed } =
+  await loginLimiter.limit(normalizedEmail);
+
+    if (!allowed) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": "60" },
+        }
+      );
+    }
+
     // Find registered user in database
     const user = await prisma.user.findUnique({
       where: {
-        email: email.trim().toLowerCase(),
+        email: normalizedEmail,
       },
     });
 
@@ -105,5 +148,3 @@ export async function POST(request: Request) {
     );
   }
 }
-
-

@@ -1,6 +1,8 @@
+
 // No need of ID when fetching all products
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth"; // NEW
+import { validateProduct } from "@/lib/apiSecurity"; // Day15 Step6
 
 // Fetch all products
 export async function GET() {
@@ -46,33 +48,16 @@ export async function POST(request: Request) {
     }
 
     // 1. Receive product data
-    const body = await request.json();
+    // Handle invalid JSON - Day15 Step6
+    const body = await request.json().catch(() => null);
 
     // 2. Validate required fields
-    const requiredFields = [
-      "name",
-      "price",
-      "category",
-      "image",
-      "description",
-      "rating",
-    ];
+    // Common product validation - Day15 Step6
+    const validationError = validateProduct(body);
 
-    const missingFields = requiredFields.filter(
-      (field) =>
-        body[field] === undefined ||
-        body[field] === null ||
-        body[field] === ""
-    );
-
-    if (missingFields.length > 0) {
+    if (validationError) {
       return Response.json(
-        {
-          message: "Validation failed",
-          errors: missingFields.map(
-            (field) => `${field} is required`
-          ),
-        },
+        { message: validationError },
         { status: 400 }
       );
     }

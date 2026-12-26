@@ -1,3 +1,4 @@
+
 //navbar contain logo,home,products,search,signin,categoriess,deal,cart
 "use client";
 
@@ -10,12 +11,34 @@ import Link from "next/link";
 // NEW AUTH CODE: Navigation after logout
 import { useRouter } from "next/navigation";
 
+// NEW - Day15: Professional Lucide Icons
+import {
+  Bot,
+  Wallet,
+  MessageSquare,
+  Sparkles,
+  ArrowRight,
+  Menu,
+  X,
+} from "lucide-react";
+
 // NEW AUTH CODE: Define user structure
 type User = {
   id: number;
   name: string;
   email: string;
   role: "USER" | "ADMIN";
+};
+
+// Define product structure - Day15
+type Product = {
+  id: number;
+  name: string;
+  price: number;
+  category: string;
+  image: string;
+  description: string;
+  rating: number;
 };
 
 export default function Home() {
@@ -36,11 +59,28 @@ export default function Home() {
   const [authError, setAuthError] = useState("");
 
   // Store featured products
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
 
   // Manage loading and error states
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Mobile navigation menu - Day15
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Store search input - Day15
+  const [search, setSearch] = useState("");
+
+  // Handle homepage product search - Day15
+  function handleSearch(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (!search.trim()) return;
+
+    router.push(`/products?search=${encodeURIComponent(search.trim())}`);
+
+    setMenuOpen(false);
+  }
 
   // NEW AUTH CODE: Fetch currently logged-in user
   useEffect(() => {
@@ -115,9 +155,10 @@ export default function Home() {
         const data = await response.json();
 
         // Convert product price into number
-        const formattedProducts = data.map((product: any) => ({
+        const formattedProducts = data.map((product: Product) => ({
           ...product,
           price: Number(product.price),
+          rating: Number(product.rating),
         }));
 
         // Display only 4 products on homepage
@@ -138,115 +179,235 @@ export default function Home() {
     <main className="min-h-screen bg-slate-950 text-white">
 
       {/* Navbar */}
-      <nav className="flex items-center justify-between px-8 py-5 border-b border-slate-800">
+      <nav className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
 
-        {/* Logo */}
-        <h1 className="text-2xl font-bold text-blue-400">
-          ShopGenius AI
-        </h1>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-8">
 
-        {/* Navigation Links */}
-        <div className="flex items-center gap-8 text-slate-300">
-          <a href="#" className="hover:text-blue-400">Home</a>
-          <a href="/products" className="hover:text-blue-400">Products</a>
+          {/* Logo */}
+          <Link href="/" className="text-xl font-bold text-blue-400 md:text-2xl">
+            ShopGenius AI
+          </Link>
 
-          {/* NEW CODE: Scroll to categories section */}
-          <a href="#categories" className="hover:text-blue-400">
-            Categories
-          </a>
-        </div>
-
-        <input
-          type="text"
-          placeholder="Search products..."
-          className="w-48 rounded-lg bg-slate-800 px-4 py-2 text-white outline-none"
-        />
-
-        {/* Cart Signin*/}
-        <div className="flex items-center gap-3">
-
-          {/* NEW AUTH CODE: Display login or logout based on user */}
-          {authLoading ? (
-            <span className="text-sm text-slate-400">
-              Loading...
-            </span>
-          ) : user ? (
-            <>
-
-              {/* Display logged-in user name */}
-              <span className="font-medium text-blue-400">
-                Hi, {user.name}
-              </span>
-
-              {/* Logout Button */}
-              <button
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="rounded-lg border border-red-500 px-4 py-2 text-red-400 hover:bg-red-500 hover:text-white transition disabled:opacity-50"
-              >
-                {loggingOut ? "Logging out..." : "Logout"}
-              </button>
-
-            </>
-          ) : (
-
-            /* Sign In Button */
-            <Link
-              href="/login"
-              className="rounded-lg border border-blue-500 px-4 py-2 text-blue-400 hover:bg-blue-500 hover:text-white transition"
-            >
-              Sign In
-            </Link>
-
-          )}
-
-          <button className="rounded-lg bg-blue-600 px-5 py-2 hover:bg-blue-700">
-            Cart (0)
+          {/* Mobile Menu Button - Day15 */}
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+            className="rounded-lg border border-slate-700 px-3 py-2 lg:hidden"
+          >
+            {/* NEW - Professional mobile menu icons */}
+            {menuOpen ? (
+              <X size={22} aria-hidden="true" />
+            ) : (
+              <Menu size={22} aria-hidden="true" />
+            )}
           </button>
 
+          <div
+            id="main-navigation"
+            className={`${menuOpen ? "flex" : "hidden"} w-full flex-col gap-5 lg:flex lg:w-auto lg:flex-row lg:flex-wrap lg:items-center`}
+          >
+
+            {/* Navigation Links */}
+            <div className="flex flex-wrap items-center gap-5 text-slate-300">
+
+              <Link href="/" className="hover:text-blue-400">
+                Home
+              </Link>
+
+              <Link href="/products" className="hover:text-blue-400">
+                Products
+              </Link>
+
+              {/* NEW CODE: Scroll to categories section */}
+              <a
+                href="#categories"
+                onClick={() => setMenuOpen(false)}
+                className="hover:text-blue-400"
+              >
+                Categories
+              </a>
+
+              <Link href="/chat" className="font-medium text-purple-400 hover:text-purple-300">
+                AI Assistant
+              </Link>
+
+            </div>
+
+            {/* Working Search Form - Day15 */}
+            <form onSubmit={handleSearch} className="flex gap-2">
+
+              <input
+                type="search"
+                aria-label="Search products"
+                placeholder="Search products..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-white outline-none focus:border-blue-500 lg:w-40"
+              />
+
+              <button
+                type="submit"
+                className="rounded-lg bg-blue-600 px-3 py-2 hover:bg-blue-700"
+              >
+                Search
+              </button>
+
+            </form>
+
+            {/* Cart Signin*/}
+            {/* Cart temporarily removed - Day15: Not implemented */}
+
+            <div className="flex flex-wrap items-center gap-3">
+
+              {/* NEW AUTH CODE: Display login or logout based on user */}
+              {authLoading ? (
+                <span className="text-sm text-slate-400">
+                  Loading...
+                </span>
+              ) : user ? (
+                <>
+
+                  {/* Display logged-in user name */}
+                  <span className="break-all font-medium text-blue-400">
+                    Hi, {user.name}
+                  </span>
+
+                  {/* Admin Dashboard Link - Day15 */}
+                  {user.role === "ADMIN" && (
+                    <Link
+                      href="/admin"
+                      className="rounded-lg bg-purple-600 px-4 py-2 hover:bg-purple-700"
+                    >
+                      Dashboard
+                    </Link>
+                  )}
+
+                  {/* Logout Button */}
+                  <button
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    className="rounded-lg border border-red-500 px-4 py-2 text-red-400 hover:bg-red-500 hover:text-white transition disabled:opacity-50"
+                  >
+                    {loggingOut ? "Logging out..." : "Logout"}
+                  </button>
+
+                </>
+              ) : (
+
+                /* Sign In Button */
+                <Link
+                  href="/login"
+                  className="rounded-lg border border-blue-500 px-4 py-2 text-blue-400 hover:bg-blue-500 hover:text-white transition"
+                >
+                  Sign In
+                </Link>
+
+              )}
+
+            </div>
+
+          </div>
         </div>
 
       </nav>
 
       {/* NEW AUTH CODE: Display authentication error */}
       {authError && (
-        <p className="px-8 py-3 text-center text-red-400">
+        <p className="px-4 py-3 text-center text-red-400">
           {authError}
         </p>
       )}
 
       {/* Hero Section */}
-      <section className="px-8 py-24 text-center">
+      <section className="bg-gradient-to-br from-slate-950 via-blue-950 to-purple-950 px-4 py-16 text-center md:px-8 md:py-28">
 
-        <p className="mb-4 text-sm font-semibold tracking-widest text-blue-400">
+        <p className="mb-6 inline-flex items-center justify-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-xs font-semibold tracking-widest text-blue-300">
+
+          {/* NEW - Professional Sparkles icon */}
+          <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
           SMART SHOPPING STARTS HERE
+
         </p>
 
-        <h2 className="mb-6 text-4xl font-bold md:text-6xl">
+        <h2 className="mx-auto mb-6 max-w-4xl text-3xl font-bold leading-tight sm:text-5xl md:text-6xl">
           Discover Products with
-          <span className="text-blue-400"> ShopGenius AI</span>
+          <span className="block bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            ShopGenius AI
+          </span>
         </h2>
 
-        <p className="mx-auto mb-8 max-w-2xl text-lg text-slate-400">
+        <p className="mx-auto mb-8 max-w-2xl text-base text-slate-300 md:text-lg">
           Find the perfect products with your personal AI shopping assistant.
           Explore, compare and shop smarter.
         </p>
 
-        {/* NEW CODE: Start Shopping button navigation */}
-        <Link
-          href="/products"
-          className="inline-block rounded-lg bg-blue-600 px-8 py-3 font-semibold hover:bg-blue-700 transition"
-        >
-          Start Shopping
-        </Link>
-{/* AI Assistant Button - Day13 Step12 */}
-<Link
-  href="/chat"
-  className="inline-block bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg ml-3 transition"
->
-  🤖 AI Assistant
-</Link>
+        <div className="flex flex-col justify-center gap-4 sm:flex-row">
 
+          {/* NEW CODE: Start Shopping button navigation */}
+          <Link
+            href="/products"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-8 py-4 font-semibold hover:bg-blue-700 transition"
+          >
+            Start Shopping
+
+            {/* NEW - Professional arrow icon */}
+            <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+
+          </Link>
+
+          {/* AI Assistant Button - Day13 Step12 */}
+          <Link
+            href="/chat"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-8 py-4 font-semibold shadow-lg shadow-purple-900/40 hover:opacity-90 transition"
+          >
+
+            {/* NEW - Professional AI icon */}
+            <Sparkles className="h-5 w-5 shrink-0" aria-hidden="true" />
+
+            Try AI Assistant
+          </Link>
+
+        </div>
+
+        {/* AI Feature Highlights - Day15 */}
+        <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
+
+          <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-4">
+
+            {/* NEW - Professional AI Recommendations icon */}
+            <Bot className="mx-auto h-8 w-8 text-indigo-400" aria-hidden="true" />
+
+            <h3 className="mt-2 font-semibold">AI Recommendations</h3>
+            <p className="mt-1 text-sm text-slate-400">
+              Discover relevant products
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-4">
+
+            {/* NEW - Professional Budget icon */}
+            <Wallet className="mx-auto h-8 w-8 text-green-400" aria-hidden="true" />
+
+            <h3 className="mt-2 font-semibold">Budget Friendly</h3>
+            <p className="mt-1 text-sm text-slate-400">
+              Find products within your budget
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-4">
+
+            {/* NEW - Professional Conversation icon */}
+            <MessageSquare className="mx-auto h-8 w-8 text-blue-400" aria-hidden="true" />
+
+            <h3 className="mt-2 font-semibold">Smart Conversations</h3>
+            <p className="mt-1 text-sm text-slate-400">
+              Ask questions about products
+            </p>
+          </div>
+
+        </div>
 
       </section>
 
@@ -254,10 +415,13 @@ export default function Home() {
       {/* Categories Section */}
 
       {/* NEW CODE: Add category section ID */}
-      <section id="categories" className="px-8 py-16">
+      <section
+        id="categories"
+        className="mx-auto max-w-7xl scroll-mt-32 px-4 py-12 md:px-8 md:py-16"
+      >
 
         <div className="mb-10 text-center">
-          <h2 className="text-3xl font-bold">
+          <h2 className="text-2xl font-bold md:text-3xl">
             Shop by Category
           </h2>
 
@@ -266,7 +430,7 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
 
           {/* Category names and image paths */}
           {[
@@ -292,18 +456,20 @@ export default function Home() {
             <Link
               key={category.name}
               href={`/products?category=${encodeURIComponent(category.name)}`}
-              className="cursor-pointer overflow-hidden rounded-xl border border-slate-800 bg-slate-900 text-center hover:border-blue-500 transition"
+              className="group cursor-pointer overflow-hidden rounded-xl border border-slate-800 bg-slate-900 text-center transition hover:-translate-y-1 hover:border-blue-500 hover:shadow-lg"
             >
 
               {/* Category Image */}
-              <img
-                src={category.image}
-                alt={category.name}
-                className="h-40 w-full object-cover"
-              />
+              <div className="overflow-hidden">
+                <img
+                  src={category.image}
+                  alt={category.name}
+                  className="h-28 w-full object-cover transition duration-300 group-hover:scale-110 sm:h-40"
+                />
+              </div>
 
               {/* Category Name */}
-              <h3 className="p-5 text-lg font-semibold">
+              <h3 className="p-3 text-sm font-semibold md:p-5 md:text-lg">
                 {category.name}
               </h3>
 
@@ -315,22 +481,29 @@ export default function Home() {
       </section>
 
       {/* Featured Products Section */}
-      <section className="px-8 py-16">
+      <section className="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
 
-        <div className="mb-10 flex items-center justify-between">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold">
+            <h2 className="text-2xl font-bold md:text-3xl">
               Featured Products
             </h2>
 
             <p className="mt-2 text-slate-400">
-              Handpicked products for you.
+              Explore products from our store.
             </p>
           </div>
 
-          <a href="/products" className="text-blue-400 hover:text-blue-300">
-            View All →
-          </a>
+          <Link
+            href="/products"
+            className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300"
+          >
+            View All
+
+            {/* NEW - Professional navigation arrow */}
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+
+          </Link>
         </div>
 
         {/* Display featured products from database */}
@@ -358,10 +531,39 @@ export default function Home() {
 
       </section>
 
-      {/* Footer Section */}
-      <footer className="border-t border-slate-800 bg-slate-900 px-8 py-12">
+      {/* AI Assistant Promotion Section - Day15 */}
+      <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
 
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+        <div className="rounded-2xl border border-purple-500/30 bg-gradient-to-r from-blue-950 to-purple-950 p-8 text-center md:p-12">
+
+          <h2 className="text-2xl font-bold md:text-3xl">
+            Not Sure What to Buy?
+          </h2>
+
+          <p className="mx-auto mt-4 max-w-xl text-slate-300">
+            Tell our AI assistant your budget and preferences to discover
+            relevant products from our store.
+          </p>
+
+          <Link
+            href="/chat"
+            className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-8 py-3 font-semibold hover:bg-purple-700 transition"
+          >
+            Ask ShopGenius AI
+
+            {/* NEW - Professional arrow icon */}
+            <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+
+          </Link>
+
+        </div>
+
+      </section>
+
+      {/* Footer Section */}
+      <footer className="mt-10 border-t border-slate-800 bg-slate-900 px-4 py-12 md:px-8">
+
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 md:grid-cols-3">
 
           {/* Company Information */}
           <div>
@@ -382,26 +584,36 @@ export default function Home() {
             </h3>
 
             <div className="flex flex-col gap-3 text-slate-400">
-              <a href="/" className="hover:text-blue-400">Home</a>
-              <a href="/products" className="hover:text-blue-400">Products</a>
+              <Link href="/" className="hover:text-blue-400">
+                Home
+              </Link>
+
+              <Link href="/products" className="hover:text-blue-400">
+                Products
+              </Link>
 
               {/* NEW CODE: Navigate to categories section */}
               <a href="#categories" className="hover:text-blue-400">
                 Categories
               </a>
+
+              <Link href="/chat" className="hover:text-blue-400">
+                AI Assistant
+              </Link>
             </div>
           </div>
 
           {/* Customer Support */}
+          {/* Replace non-functional support placeholders - Day15 */}
           <div>
             <h3 className="mb-4 text-lg font-semibold">
-              Customer Support
+              Project Features
             </h3>
 
             <div className="flex flex-col gap-3 text-slate-400">
-              <p>Contact Us</p>
-              <p>Privacy Policy</p>
-              <p>Terms & Conditions</p>
+              <p>AI Product Recommendations</p>
+              <p>Budget and Category Filtering</p>
+              <p>Database-Driven Products</p>
             </div>
           </div>
 

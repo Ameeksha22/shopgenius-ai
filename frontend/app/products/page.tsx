@@ -11,7 +11,8 @@ function ProductsContent() {
   // NEW CODE: Get selected category from URL
   const searchParams = useSearchParams();
   const categoryFromURL = searchParams.get("category");
-
+  // Read search keyword from homepage - Day15
+  const searchFromURL = searchParams.get("search");
   // Store products fetched from PostgreSQL
   const [products, setProducts] = useState<any[]>([]);
 
@@ -19,8 +20,9 @@ function ProductsContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Search, category and sorting states
-  const [search, setSearch] = useState("");
+ // Search, category and sorting states
+// Initialize search using homepage keyword - Day15
+const [search, setSearch] = useState(searchFromURL || "");
 
   // NEW CODE: Select category received from homepage
   const [selectedCategory, setSelectedCategory] = useState(
@@ -33,6 +35,11 @@ function ProductsContent() {
   useEffect(() => {
     setSelectedCategory(categoryFromURL || "All");
   }, [categoryFromURL]);
+// Update search whenever URL search changes - Day15
+useEffect(() => {
+  setSearch(searchFromURL || "");
+}, [searchFromURL]);
+
 
   // Fetch products from our API
   useEffect(() => {

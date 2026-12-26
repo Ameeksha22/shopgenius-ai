@@ -1,6 +1,8 @@
+
 // Fetch specific product by its ID
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth"; // NEW
+import { validateProduct } from "@/lib/apiSecurity"; // Day15 Step6
 
 export async function GET(
   request: Request,
@@ -9,9 +11,19 @@ export async function GET(
   try {
     const { id } = await params;
 
+    // Validate product ID - Day15 Step6
+    const productId = Number(id);
+
+    if (!Number.isSafeInteger(productId) || productId <= 0) {
+      return Response.json(
+        { message: "Invalid product ID" },
+        { status: 400 }
+      );
+    }
+
     const product = await prisma.product.findUnique({
       where: {
-        id: Number(id),
+        id: productId,
       },
     });
 
@@ -62,62 +74,22 @@ export async function PUT(
     const { id } = await params;
     const productId = Number(id);
 
-    if (!Number.isInteger(productId) || productId <= 0) {
+    if (!Number.isSafeInteger(productId) || productId <= 0) {
       return Response.json(
         { message: "Invalid product ID" },
         { status: 400 }
       );
     }
 
-    const body = await request.json();
+    // Handle invalid JSON - Day15 Step6
+    const body = await request.json().catch(() => null);
 
-    const requiredFields = [
-      "name",
-      "price",
-      "category",
-      "image",
-      "description",
-      "rating",
-    ];
+    // Common product validation - Day15 Step6
+    const validationError = validateProduct(body);
 
-    const missingFields = requiredFields.filter(
-      (field) =>
-        body[field] === undefined ||
-        body[field] === null ||
-        body[field] === ""
-    );
-
-    if (missingFields.length > 0) {
+    if (validationError) {
       return Response.json(
-        {
-          message: "Validation failed",
-          errors: missingFields.map(
-            (field) => `${field} is required`
-          ),
-        },
-        { status: 400 }
-      );
-    }
-
-    if (
-      typeof body.name !== "string" ||
-      typeof body.category !== "string" ||
-      typeof body.image !== "string" ||
-      typeof body.description !== "string" ||
-      !body.name.trim() ||
-      !body.category.trim() ||
-      !body.image.trim() ||
-      !body.description.trim() ||
-      typeof body.price !== "number" ||
-      !Number.isFinite(body.price) ||
-      body.price <= 0 ||
-      typeof body.rating !== "number" ||
-      !Number.isFinite(body.rating) ||
-      body.rating < 0 ||
-      body.rating > 5
-    ) {
-      return Response.json(
-        { message: "Invalid product data" },
+        { message: validationError },
         { status: 400 }
       );
     }
@@ -187,7 +159,7 @@ export async function DELETE(
     const { id } = await params;
     const productId = Number(id);
 
-    if (!Number.isInteger(productId) || productId <= 0) {
+    if (!Number.isSafeInteger(productId) || productId <= 0) {
       return Response.json(
         { message: "Invalid product ID" },
         { status: 400 }
@@ -225,4 +197,3 @@ export async function DELETE(
     );
   }
 }
-
